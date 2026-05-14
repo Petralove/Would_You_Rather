@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Would You Rather? 🎲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===========================
+   CSS VARIABLES & RESET
+=========================== */
+:root {
+  --bg: #0d0d1a;
+  --surface: rgba(255,255,255,0.05);
+  --surface2: rgba(255,255,255,0.09);
+  --border: rgba(255,255,255,0.12);
+  --text: #f0f0ff;
+  --text-muted: rgba(240,240,255,0.5);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --transition: 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  --transition-fast: 0.2s ease;
+
+  /* Kids theme */
+  --kids-a: #ff6b9d;
+  --kids-b: #ffd93d;
+  --kids-c: #6bcb77;
+  --kids-d: #4d96ff;
+
+  /* Teens theme */
+  --teens-a: #7c3aed;
+  --teens-b: #06b6d4;
+  --teens-c: #f59e0b;
+  --teens-d: #ec4899;
+
+  /* Adults theme */
+  --adults-a: #d4af37;
+  --adults-b: #8b5cf6;
+  --adults-c: #10b981;
+  --adults-d: #ef4444;
+
+  /* Active mode colors (set dynamically) */
+  --mode-primary: #7c3aed;
+  --mode-secondary: #06b6d4;
+  --mode-accent: #f59e0b;
+}
+
+[data-theme="light"] {
+  --bg: #f0f2ff;
+  --surface: rgba(255,255,255,0.7);
+  --surface2: rgba(255,255,255,0.9);
+  --border: rgba(0,0,0,0.08);
+  --text: #1a1a2e;
+  --text-muted: rgba(26,26,46,0.5);
+  --shadow: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* ===========================
+   ANIMATED BACKGROUND
+=========================== */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.25;
+  animation: float-orb 12s ease-in-out infinite;
+}
+
+.bg-orb:nth-child(1) { width: 500px; height: 500px; top: -100px; left: -100px; background: var(--mode-primary); animation-delay: 0s; }
+.bg-orb:nth-child(2) { width: 400px; height: 400px; bottom: -80px; right: -80px; background: var(--mode-secondary); animation-delay: -4s; }
+.bg-orb:nth-child(3) { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); background: var(--mode-accent); animation-delay: -8s; }
+
+@keyframes float-orb {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-20px) scale(1.05); }
+  66% { transform: translate(-20px,30px) scale(0.95); }
+}
+
+/* ===========================
+   PARTICLES
+=========================== */
+#particles-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ===========================
+   LOADING SCREEN
+=========================== */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0d0d1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+#loading-screen.hidden { opacity: 0; visibility: hidden; }
+
+.loader-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2rem, 6vw, 4rem);
+  background: linear-gradient(135deg, #ff6b9d, #ffd93d, #6bcb77, #4d96ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 2s linear infinite;
+  background-size: 200%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.loader-bar {
+  width: 200px;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.loader-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b9d, #4d96ff);
+  border-radius: 99px;
+  animation: load 2s ease-in-out forwards;
+}
+
+@keyframes load { from { width: 0; } to { width: 100%; } }
+
+.loader-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.loader-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+
+.loader-dot:nth-child(1) { animation-delay: 0s; background: #ff6b9d; }
+.loader-dot:nth-child(2) { animation-delay: 0.2s; background: #ffd93d; }
+.loader-dot:nth-child(3) { animation-delay: 0.4s; background: #6bcb77; }
+
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-12px); }
+}
+
+/* ===========================
+   APP WRAPPER
+=========================== */
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+/* ===========================
+   HEADER / NAV BAR
+=========================== */
+.top-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: rgba(13,13,26,0.6);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+[data-theme="light"] .top-bar {
+  background: rgba(240,242,255,0.7);
+}
+
+.top-bar-logo {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  background: linear-gradient(135deg, var(--mode-primary), var(--mode-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.top-bar-logo:hover { opacity: 0.8; }
+
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all var(--transition-fast);
+  backdrop-filter: blur(10px);
+}
+
+.icon-btn:hover { transform: scale(1.1); background: var(--surface); }
+
+/* ===========================
+   SCREENS
+=========================== */
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding-top: 70px;
+  animation: fadeIn 0.5s ease;
+}
+
+.screen.active { display: flex; flex-direction: column; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===========================
+   HOME SCREEN
+=========================== */
+#home-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px 40px;
+  gap: 48px;
+}
+
+.hero-section {
+  text-align: center;
+  max-width: 700px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 16px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.hero-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(3rem, 10vw, 6.5rem);
+  line-height: 1.05;
+  background: linear-gradient(135deg, #ff6b9d 0%, #ffd93d 35%, #6bcb77 65%, #4d96ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: title-glow 4s ease-in-out infinite alternate;
+  margin-bottom: 16px;
+}
+
+@keyframes title-glow {
+  from { filter: drop-shadow(0 0 20px rgba(255,107,157,0.3)); }
+  to { filter: drop-shadow(0 0 40px rgba(77,150,255,0.5)); }
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: var(--text-muted);
+  font-weight: 600;
+  line-height: 1.6;
+  max-width: 500px;
+  margin: 0 auto 32px;
+}
+
+/* Mode Cards */
+.mode-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 900px;
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .mode-cards { grid-template-columns: 1fr; max-width: 380px; }
+}
+
+.mode-card {
+  position: relative;
+  border-radius: 24px;
+  padding: 32px 24px;
+  cursor: pointer;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mode-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: inherit;
+}
+
+.mode-card.kids::before { background: linear-gradient(135deg, rgba(255,107,157,0.2), rgba(255,217,61,0.2)); }
+.mode-card.teens::before { background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,182,212,0.2)); }
+.mode-card.adults::before { background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(139,92,246,0.2)); }
+
+.mode-card:hover::before { opacity: 1; }
+.mode-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+
+.mode-card.kids:hover { border-color: rgba(255,107,157,0.5); box-shadow: 0 24px 60px rgba(255,107,157,0.2), 0 0 0 1px rgba(255,107,157,0.3); }
+.mode-card.teens:hover { border-color: rgba(124,58,237,0.5); box-shadow: 0 24px 60px rgba(124,58,237,0.2), 0 0 0 1px rgba(124,58,237,0.3); }
+.mode-card.adults:hover { border-color: rgba(212,175,55,0.5); box-shadow: 0 24px 60px rgba(212,175,55,0.2), 0 0 0 1px rgba(212,175,55,0.3); }
+
+.mode-card-emoji {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 16px;
+  animation: wiggle 3s ease-in-out infinite;
+}
+
+.mode-card:nth-child(2) .mode-card-emoji { animation-delay: -1s; }
+.mode-card:nth-child(3) .mode-card-emoji { animation-delay: -2s; }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  25% { transform: rotate(3deg) scale(1.05); }
+  50% { transform: rotate(-2deg) scale(1); }
+  75% { transform: rotate(2deg) scale(1.05); }
+}
+
+.mode-card-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.mode-card.kids .mode-card-title { color: #ff6b9d; }
+.mode-card.teens .mode-card-title { color: #7c3aed; }
+.mode-card.adults .mode-card-title { color: #d4af37; }
+
+.mode-card-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.mode-card-count {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 4px 12px;
+  color: var(--text-muted);
+}
+
+/* Extra mode row */
+.extra-modes {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 700px;
+}
+
+.extra-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: all var(--transition-fast);
+  backdrop-filter: blur(10px);
+}
+
+.extra-btn:hover { transform: scale(1.05); background: var(--surface2); }
+
+/* ===========================
+   GAME SCREEN
+=========================== */
+#game-screen {
+  align-items: center;
+  justify-content: flex-start;
+  padding: 80px 20px 40px;
+  gap: 24px;
+}
+
+.game-header {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.game-mode-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.progress-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.progress-bar {
+  width: 120px;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--mode-primary), var(--mode-secondary));
+  border-radius: 99px;
+  transition: width 0.5s ease;
+}
+
+/* Stats row */
+.stats-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(10px);
+  color: var(--text-muted);
+}
+
+.stat-chip span { color: var(--text); font-size: 1rem; }
+
+/* Question Card */
+.question-card {
+  width: 100%;
+  max-width: 720px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 40px 36px;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.question-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--mode-primary), var(--mode-secondary), var(--mode-accent));
+  border-radius: 28px 28px 0 0;
+}
+
+.question-number {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.question-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--text);
+  margin-bottom: 32px;
+}
+
+/* Option Buttons */
+.options-container {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 600px) {
+  .options-container { grid-template-columns: 1fr; }
+  .or-divider { display: none !important; }
+}
+
+.option-btn {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  padding: 24px 20px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text);
+  text-align: center;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--surface2);
+}
+
+.option-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.option-btn.option-a::before { background: linear-gradient(135deg, rgba(255,107,157,0.25), rgba(255,107,157,0.05)); }
+.option-btn.option-b::before { background: linear-gradient(135deg, rgba(77,150,255,0.25), rgba(77,150,255,0.05)); }
+
+.mode-teens .option-btn.option-a::before { background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(124,58,237,0.05)); }
+.mode-teens .option-btn.option-b::before { background: linear-gradient(135deg, rgba(6,182,212,0.3), rgba(6,182,212,0.05)); }
+
+.mode-adults .option-btn.option-a::before { background: linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.05)); }
+.mode-adults .option-btn.option-b::before { background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(139,92,246,0.05)); }
+
+.option-btn:hover::before, .option-btn:focus::before { opacity: 1; }
+
+.option-btn:hover { transform: scale(1.03) translateY(-2px); }
+
+.option-btn.option-a:hover { border-color: rgba(255,107,157,0.5); box-shadow: 0 12px 40px rgba(255,107,157,0.2); }
+.option-btn.option-b:hover { border-color: rgba(77,150,255,0.5); box-shadow: 0 12px 40px rgba(77,150,255,0.2); }
+
+.mode-teens .option-btn.option-a:hover { border-color: rgba(124,58,237,0.5); box-shadow: 0 12px 40px rgba(124,58,237,0.25); }
+.mode-teens .option-btn.option-b:hover { border-color: rgba(6,182,212,0.5); box-shadow: 0 12px 40px rgba(6,182,212,0.25); }
+
+.mode-adults .option-btn.option-a:hover { border-color: rgba(212,175,55,0.5); box-shadow: 0 12px 40px rgba(212,175,55,0.2); }
+.mode-adults .option-btn.option-b:hover { border-color: rgba(139,92,246,0.5); box-shadow: 0 12px 40px rgba(139,92,246,0.2); }
+
+.option-btn.chosen {
+  transform: scale(1.05) !important;
+  border-color: var(--mode-primary) !important;
+  box-shadow: 0 0 30px rgba(var(--mode-primary-rgb, 124,58,237), 0.4) !important;
+}
+
+.option-btn.chosen::before { opacity: 1 !important; }
+
+.option-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.or-circle {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mode-primary), var(--mode-secondary));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.9rem;
+  color: white;
+  box-shadow: 0 0 20px rgba(124,58,237,0.4);
+  animation: pulse-or 2s ease-in-out infinite;
+}
+
+@keyframes pulse-or {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(124,58,237,0.4); }
+  50% { transform: scale(1.1); box-shadow: 0 0 30px rgba(124,58,237,0.7); }
+}
+
+/* Emoji reaction */
+.emoji-reaction {
+  position: absolute;
+  pointer-events: none;
+  font-size: 2rem;
+  animation: float-up 1.2s ease-out forwards;
+  z-index: 10;
+}
+
+@keyframes float-up {
+  from { opacity: 1; transform: translateY(0) scale(0.5); }
+  to { opacity: 0; transform: translateY(-80px) scale(1.5); }
+}
+
+/* Action Buttons */
+.action-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-btn:hover { transform: scale(1.05); }
+.action-btn.primary { background: linear-gradient(135deg, var(--mode-primary), var(--mode-secondary)); color: white; border-color: transparent; box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+.action-btn.primary:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+
+/* Favorites / Achievements */
+.favorites-section {
+  width: 100%;
+  max-width: 720px;
+}
+
+.section-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fav-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fav-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fav-chip:hover { background: var(--surface2); color: var(--text); }
+
+/* ===========================
+   TIMER MODAL
+=========================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.modal-overlay.active { opacity: 1; visibility: visible; }
+
+.modal-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.modal-overlay.active .modal-card { transform: scale(1); }
+
+.modal-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+
+.modal-subtitle { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; margin-bottom: 24px; }
+
+/* Timer Ring */
+.timer-ring {
+  width: 120px; height: 120px;
+  margin: 0 auto 20px;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.timer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.timer-ring-track { fill: none; stroke: var(--surface2); stroke-width: 8; }
+.timer-ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer-number { font-family: 'Fredoka One', cursive; font-size: 2.5rem; }
+
+.modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+
+/* ===========================
+   THIS OR THAT SCREEN
+=========================== */
+#thisorthat-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px 40px;
+  gap: 20px;
+}
+
+.tot-card {
+  width: 100%;
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (max-width: 500px) {
+  .tot-card { grid-template-columns: 1fr; }
+}
+
+.tot-option {
+  border-radius: 20px;
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem;
+  color: white;
+  border: none;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tot-option.a { background: linear-gradient(135deg, #ff6b9d, #ff9a3c); }
+.tot-option.b { background: linear-gradient(135deg, #4d96ff, #6bcb77); }
+.tot-option:hover { transform: scale(1.05) rotate(-1deg); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+
+/* ===========================
+   MULTIPLAYER SCREEN
+=========================== */
+#multiplayer-screen {
+  align-items: center;
+  justify-content: flex-start;
+  padding: 80px 20px 40px;
+  gap: 24px;
+}
+
+.player-turn {
+  text-align: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.5rem;
+}
+
+.player-cards {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.player-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.player-card.active { border-color: var(--mode-primary); box-shadow: 0 0 20px rgba(124,58,237,0.3); color: var(--mode-primary); }
+
+/* ===========================
+   ACHIEVEMENTS SCREEN
+=========================== */
+#achievements-screen {
+  align-items: center;
+  padding: 80px 20px 40px;
+  gap: 24px;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.achievement-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: all var(--transition-fast);
+}
+
+.achievement-card.unlocked { border-color: rgba(255,215,0,0.5); box-shadow: 0 0 20px rgba(255,215,0,0.1); }
+.achievement-card.locked { opacity: 0.4; filter: grayscale(0.8); }
+
+.achievement-icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+.achievement-name { font-weight: 800; font-size: 0.85rem; margin-bottom: 4px; }
+.achievement-desc { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+
+/* ===========================
+   CONFETTI
+=========================== */
+.confetti-piece {
+  position: fixed;
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 9000;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  from { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+  to { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+}
+
+/* ===========================
+   SPIN WHEEL
+=========================== */
+#spinwheel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(15px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+#spinwheel-overlay.active { opacity: 1; visibility: visible; }
+
+.spin-container {
+  text-align: center;
+}
+
+.spin-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2rem;
+  margin-bottom: 24px;
+}
+
+#spin-wheel {
+  width: 250px; height: 250px;
+  border-radius: 50%;
+  border: 6px solid white;
+  box-shadow: 0 0 40px rgba(124,58,237,0.6);
+  transition: transform 3s cubic-bezier(0.17,0.67,0.35,0.99);
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto 24px;
+  cursor: pointer;
+}
+
+.spin-pointer {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%) translateX(8px);
+  font-size: 2rem;
+  z-index: 10;
+  filter: drop-shadow(0 0 10px rgba(255,255,255,0.8));
+}
+
+.spin-segment {
+  position: absolute;
+  width: 0; height: 0;
+  top: 50%; left: 50%;
+  transform-origin: 0 0;
+}
+
+/* ===========================
+   TOAST NOTIFICATIONS
+=========================== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  backdrop-filter: blur(20px);
+  animation: toast-in 0.3s ease, toast-out 0.3s ease 2.5s forwards;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toast-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* ===========================
+   DAILY CHALLENGE BANNER
+=========================== */
+.daily-banner {
+  background: linear-gradient(135deg, var(--mode-primary), var(--mode-secondary));
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 720px;
+  width: 100%;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.daily-banner:hover { transform: scale(1.01); }
+
+.daily-banner-text { flex: 1; }
+.daily-banner-label { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.daily-banner-question { font-weight: 800; font-size: 0.9rem; line-height: 1.4; }
+
+/* ===========================
+   MUSIC NOTE ANIMATION
+=========================== */
+.music-note {
+  position: fixed;
+  pointer-events: none;
+  font-size: 1.5rem;
+  z-index: 8000;
+  animation: music-float 2s ease-out forwards;
+}
+
+@keyframes music-float {
+  from { opacity: 1; transform: translateY(0) rotate(0deg); }
+  to { opacity: 0; transform: translateY(-100px) rotate(30deg); }
+}
+
+/* ===========================
+   SHARE BUTTON STYLE
+=========================== */
+.share-toast {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 9999;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  backdrop-filter: blur(20px);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+
+.share-toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===========================
+   MISC
+=========================== */
+.screen-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  text-align: center;
+  background: linear-gradient(135deg, var(--mode-primary), var(--mode-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.page-desc {
+  color: var(--text-muted);
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+  max-width: 500px;
+}
+
+/* AI Question Loading */
+.ai-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.ai-spinner {
+  width: 20px; height: 20px;
+  border: 3px solid var(--border);
+  border-top-color: var(--mode-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Ripple effect */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  transform: scale(0);
+  animation: ripple-out 0.6s ease-out;
+  pointer-events: none;
+}
+
+@keyframes ripple-out {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Neon glow for teens mode */
+.mode-teens .question-card {
+  box-shadow: 0 0 40px rgba(124,58,237,0.15), var(--shadow);
+}
+
+.mode-teens .or-circle {
+  box-shadow: 0 0 30px rgba(6,182,212,0.6);
+}
+
+/* Elegant for adults mode */
+.mode-adults .question-card {
+  border-color: rgba(212,175,55,0.2);
+  box-shadow: 0 0 40px rgba(212,175,55,0.08), var(--shadow);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .question-card { padding: 24px 20px; }
+  .action-row { gap: 8px; }
+  .action-btn { padding: 10px 14px; font-size: 0.82rem; }
+}
+
+.fade-slide-enter {
+  animation: fade-slide-in 0.4s ease;
+}
+
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.fade-slide-exit {
+  animation: fade-slide-out 0.3s ease forwards;
+}
+
+@keyframes fade-slide-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-40px); }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loader-title">Would You Rather?</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-dots">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+</div>
+
+<!-- Animated Background -->
+<div class="bg-canvas">
+  <div class="bg-orb"></div>
+  <div class="bg-orb"></div>
+  <div class="bg-orb"></div>
+</div>
+<canvas id="particles-canvas"></canvas>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="top-bar-logo" onclick="goHome()">🎲 WYR?</div>
+  <div class="top-bar-actions">
+    <button class="icon-btn" onclick="toggleMusic()" id="music-btn" title="Toggle Music">🎵</button>
+    <button class="icon-btn" onclick="showAchievements()" title="Achievements">🏆</button>
+    <button class="icon-btn" onclick="showSpinWheel()" title="Spin the Wheel">🎡</button>
+    <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle Theme">🌙</button>
+  </div>
+</div>
+
+<!-- App Container -->
+<div id="app">
+
+  <!-- ===================== HOME SCREEN ===================== -->
+  <div id="home-screen" class="screen active">
+    <div class="hero-section">
+      <div class="hero-badge">✨ The Ultimate Decision Game</div>
+      <h1 class="hero-title">Would You<br>Rather?</h1>
+      <p class="hero-subtitle">Challenge your friends, test your values, and discover who you really are. Pick your mode and let's go!</p>
+    </div>
+
+    <div class="mode-cards">
+      <div class="mode-card kids" onclick="startMode('kids')">
+        <span class="mode-card-emoji">🎈</span>
+        <div class="mode-card-title">Kids Mode</div>
+        <div class="mode-card-desc">Silly, fun, and family-friendly questions for little adventurers!</div>
+        <div class="mode-card-count">50+ Questions</div>
+      </div>
+      <div class="mode-card teens" onclick="startMode('teens')">
+        <span class="mode-card-emoji">🎮</span>
+        <div class="mode-card-title">Teens Mode</div>
+        <div class="mode-card-desc">Pop culture, gaming, social media & the biggest dilemmas!</div>
+        <div class="mode-card-count">50+ Questions</div>
+      </div>
+      <div class="mode-card adults" onclick="startMode('adults')">
+        <span class="mode-card-emoji">😎</span>
+        <div class="mode-card-title">Adults Mode</div>
+        <div class="mode-card-desc">Career, life, relationships & the real tough choices.</div>
+        <div class="mode-card-count">50+ Questions</div>
+      </div>
+    </div>
+
+    <div class="extra-modes">
+      <button class="extra-btn" onclick="startThisOrThat()">⚡ This or That</button>
+      <button class="extra-btn" onclick="startMultiplayer()">👥 Multiplayer</button>
+      <button class="extra-btn" onclick="startTimer()">⏱️ Timer Challenge</button>
+      <button class="extra-btn" onclick="askAI()">🤖 AI Question</button>
+      <button class="extra-btn" onclick="showDailyChallenge()">📅 Daily Challenge</button>
+    </div>
+  </div>
+
+  <!-- ===================== GAME SCREEN ===================== -->
+  <div id="game-screen" class="screen">
+    <div class="game-header">
+      <div class="game-mode-badge" id="mode-badge">🎮 Teens Mode</div>
+      <div class="progress-section">
+        <span id="q-counter">1 / 50</span>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width:2%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Challenge Banner (shown sometimes) -->
+    <div class="daily-banner" id="daily-banner" style="display:none" onclick="loadDailyQuestion()">
+      <span style="font-size:1.8rem">📅</span>
+      <div class="daily-banner-text">
+        <div class="daily-banner-label">Daily Challenge</div>
+        <div class="daily-banner-question" id="daily-q-preview">Today's special question is waiting…</div>
+      </div>
+      <span>→</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-chip">⭐ Favorites <span id="fav-count">0</span></div>
+      <div class="stat-chip">🎯 Answered <span id="answered-count">0</span></div>
+      <div class="stat-chip" id="streak-chip">🔥 Streak <span id="streak-count">0</span></div>
+      <div class="stat-chip" id="timer-chip" style="display:none">⏱️ <span id="timer-display">10</span>s</div>
+    </div>
+
+    <!-- Question Card -->
+    <div class="question-card" id="question-card">
+      <div class="question-number" id="question-number">Question 1</div>
+      <div class="question-text" id="question-text">Loading...</div>
+      <div class="options-container">
+        <button class="option-btn option-a" id="option-a" onclick="chooseOption('a', event)">
+          <span class="option-label">Option A</span>
+          <span id="option-a-text">...</span>
+        </button>
+        <div class="or-divider">
+          <div class="or-circle">OR</div>
+        </div>
+        <button class="option-btn option-b" id="option-b" onclick="chooseOption('b', event)">
+          <span class="option-label">Option B</span>
+          <span id="option-b-text">...</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-row">
+      <button class="action-btn" onclick="goHome()">🏠 Home</button>
+      <button class="action-btn" onclick="favoriteQuestion()">⭐ Favorite</button>
+      <button class="action-btn" onclick="shareQuestion()">🔗 Share</button>
+      <button class="action-btn" onclick="randomQuestion()">🎲 Random</button>
+      <button class="action-btn primary" onclick="nextQuestion()">Next →</button>
+    </div>
+
+    <!-- Favorites Section -->
+    <div class="favorites-section" id="favs-section" style="display:none">
+      <div class="section-title">⭐ Saved Favorites</div>
+      <div class="fav-chips" id="fav-chips-container"></div>
+    </div>
+  </div>
+
+  <!-- ===================== THIS OR THAT SCREEN ===================== -->
+  <div id="thisorthat-screen" class="screen">
+    <h2 class="screen-title">⚡ This or That</h2>
+    <p class="page-desc">Quick-fire choices! Tap fast, no thinking allowed.</p>
+    <div class="tot-card">
+      <button class="tot-option a" id="tot-a" onclick="chooseTot('a')">Loading…</button>
+      <div style="font-family:'Fredoka One',cursive;font-size:1.5rem;text-align:center">VS</div>
+      <button class="tot-option b" id="tot-b" onclick="chooseTot('b')">Loading…</button>
+    </div>
+    <div class="action-row">
+      <button class="action-btn" onclick="goHome()">🏠 Home</button>
+      <button class="action-btn primary" onclick="loadTot()">Next ⚡</button>
+    </div>
+    <div style="text-align:center;margin-top:8px">
+      <span id="tot-score" style="font-weight:800;color:var(--text-muted)">Score: 0</span>
+    </div>
+  </div>
+
+  <!-- ===================== MULTIPLAYER SCREEN ===================== -->
+  <div id="multiplayer-screen" class="screen">
+    <h2 class="screen-title">👥 Multiplayer</h2>
+    <p class="page-desc">Take turns! Each player picks an option, then pass to the next.</p>
+
+    <div class="player-cards" id="player-cards"></div>
+    <div class="player-turn" id="player-turn-display"></div>
+
+    <div class="question-card" id="mp-question-card">
+      <div class="question-number" id="mp-q-number">Question 1</div>
+      <div class="question-text" id="mp-q-text">Loading…</div>
+      <div class="options-container">
+        <button class="option-btn option-a" onclick="mpChoose('a', event)">
+          <span class="option-label">Option A</span>
+          <span id="mp-opt-a">…</span>
+        </button>
+        <div class="or-divider"><div class="or-circle">OR</div></div>
+        <button class="option-btn option-b" onclick="mpChoose('b', event)">
+          <span class="option-label">Option B</span>
+          <span id="mp-opt-b">…</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="action-btn" onclick="goHome()">🏠 Home</button>
+      <button class="action-btn primary" onclick="mpNext()">Next Player →</button>
+    </div>
+  </div>
+
+  <!-- ===================== ACHIEVEMENTS SCREEN ===================== -->
+  <div id="achievements-screen" class="screen">
+    <h2 class="screen-title">🏆 Achievements</h2>
+    <p class="page-desc">Unlock badges by playing more rounds!</p>
+    <div class="achievements-grid" id="achievements-grid"></div>
+    <button class="action-btn" onclick="goHome()" style="margin-top:12px">🏠 Back to Home</button>
+  </div>
+
+</div>
+
+<!-- ===================== TIMER MODAL ===================== -->
+<div class="modal-overlay" id="timer-modal">
+  <div class="modal-card">
+    <div class="modal-title">⏱️ Timer Mode</div>
+    <div class="modal-subtitle">You have 10 seconds to decide each question!</div>
+    <div class="timer-ring">
+      <svg viewBox="0 0 120 120" width="120" height="120">
+        <circle class="timer-ring-track" cx="60" cy="60" r="52"/>
+        <circle class="timer-ring-fill" id="timer-ring-fill" cx="60" cy="60" r="52"
+          stroke="url(#tg)" stroke-dasharray="326.7" stroke-dashoffset="0"/>
+        <defs>
+          <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff6b9d"/>
+            <stop offset="100%" stop-color="#4d96ff"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="timer-number" id="modal-timer">10</span>
+    </div>
+    <div class="modal-actions">
+      <button class="action-btn" onclick="closeTimerModal()">Cancel</button>
+      <button class="action-btn primary" onclick="startTimerMode()">Start! 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SPIN WHEEL OVERLAY ===================== -->
+<div id="spinwheel-overlay">
+  <div class="spin-container">
+    <div class="spin-title">🎡 Spin the Wheel!</div>
+    <div style="position:relative;width:250px;margin:0 auto;">
+      <canvas id="spin-wheel" width="250" height="250" onclick="spinWheel()"></canvas>
+      <div class="spin-pointer">◀</div>
+    </div>
+    <p style="color:var(--text-muted);font-weight:700;margin:8px 0 20px;">Click the wheel to spin!</p>
+    <button class="action-btn" onclick="closeSpinWheel()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== TOAST CONTAINER ===================== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Share toast -->
+<div class="share-toast" id="share-toast">✅ Question copied to clipboard!</div>
+
+<script>
+// ===========================
+// DATA: QUESTIONS
+// ===========================
+const questions = {
+  kids: [
+    { q:"Would you rather…", a:"Be able to fly like a superhero", b:"Be able to breathe underwater" },
+    { q:"Would you rather…", a:"Have a pet dragon", b:"Have a pet unicorn" },
+    { q:"Would you rather…", a:"Eat pizza for every meal forever", b:"Eat ice cream for every meal forever" },
+    { q:"Would you rather…", a:"Be invisible for a day", b:"Be able to read minds for a day" },
+    { q:"Would you rather…", a:"Live in a treehouse", b:"Live in a castle" },
+    { q:"Would you rather…", a:"Have super speed", b:"Have super strength" },
+    { q:"Would you rather…", a:"Talk to animals", b:"Speak every language on Earth" },
+    { q:"Would you rather…", a:"Be best friends with a dinosaur", b:"Be best friends with a robot" },
+    { q:"Would you rather…", a:"Have a swimming pool full of chocolate milk", b:"Have a slide from your bedroom window" },
+    { q:"Would you rather…", a:"Never have to do homework again", b:"Have an extra 2 hours of recess every day" },
+    { q:"Would you rather…", a:"Be a cartoon character", b:"Live inside a video game" },
+    { q:"Would you rather…", a:"Have a magic wand", b:"Have a flying broomstick" },
+    { q:"Would you rather…", a:"Only eat your favorite food forever", b:"Try a new food from a mystery box every day" },
+    { q:"Would you rather…", a:"Be able to shrink to ant size", b:"Be able to grow as tall as a building" },
+    { q:"Would you rather…", a:"Have a robot butler", b:"Have a genie with 3 wishes" },
+    { q:"Would you rather…", a:"Go to the moon", b:"Go to the bottom of the ocean" },
+    { q:"Would you rather…", a:"Have a rainforest in your backyard", b:"Have a candy shop in your house" },
+    { q:"Would you rather…", a:"Be a famous singer", b:"Be a famous athlete" },
+    { q:"Would you rather…", a:"Play with baby animals all day", b:"Explore a haunted house safely" },
+    { q:"Would you rather…", a:"Have a nose that glows in the dark", b:"Have feet that squeak when you walk" },
+    { q:"Would you rather…", a:"Eat a bowl of worms (gummy worms!)", b:"Drink a glass of pickle juice" },
+    { q:"Would you rather…", a:"Be a pirate sailing the seas", b:"Be an astronaut exploring space" },
+    { q:"Would you rather…", a:"Have unlimited Lego sets", b:"Have unlimited art supplies" },
+    { q:"Would you rather…", a:"Be a chef for a day", b:"Be a zookeeper for a day" },
+    { q:"Would you rather…", a:"Jump on a cloud", b:"Slide down a rainbow" },
+    { q:"Would you rather…", a:"Have blue hair forever", b:"Have sparkly golden skin forever" },
+    { q:"Would you rather…", a:"Meet your favorite book character", b:"Be in your favorite movie" },
+    { q:"Would you rather…", a:"Ride a giant turtle to school", b:"Ride a flying carpet to school" },
+    { q:"Would you rather…", a:"Win an eating contest", b:"Win a dancing contest" },
+    { q:"Would you rather…", a:"Sleep in a tent in the woods", b:"Sleep in a glass igloo under the stars" },
+    { q:"Would you rather…", a:"Have a pocket-sized elephant", b:"Have a giant-sized hamster" },
+    { q:"Would you rather…", a:"Go to school in a submarine", b:"Go to school in a hot air balloon" },
+    { q:"Would you rather…", a:"Only wear pajamas for a week", b:"Only wear a costume for a week" },
+    { q:"Would you rather…", a:"Be able to pause time", b:"Be able to rewind time" },
+    { q:"Would you rather…", a:"Know all the secrets of the universe", b:"Have a best friend who always makes you laugh" },
+    { q:"Would you rather…", a:"Swim with dolphins", b:"Fly with eagles" },
+    { q:"Would you rather…", a:"Have edible grass on your lawn", b:"Have a lemonade river in your yard" },
+    { q:"Would you rather…", a:"Be a wizard in a magical school", b:"Be a hero in a fantasy kingdom" },
+    { q:"Would you rather…", a:"Live on a tropical island", b:"Live in a snowy mountain chalet" },
+    { q:"Would you rather…", a:"Bounce as high as a basketball", b:"Run as fast as a cheetah" },
+    { q:"Would you rather…", a:"Have singing fish as pets", b:"Have painting birds as pets" },
+    { q:"Would you rather…", a:"Never stub your toe again", b:"Never get a brain freeze again" },
+    { q:"Would you rather…", a:"Have 100 cousins", b:"Have 10 siblings" },
+    { q:"Would you rather…", a:"Have a theme park in your backyard", b:"Have a movie theater in your house" },
+    { q:"Would you rather…", a:"Burp sparkles", b:"Sneeze rainbows" },
+    { q:"Would you rather…", a:"Be a brilliant scientist", b:"Be a daring explorer" },
+    { q:"Would you rather…", a:"Always know when someone is lying", b:"Always know what someone is thinking" },
+    { q:"Would you rather…", a:"Have a time machine", b:"Have a teleportation device" },
+    { q:"Would you rather…", a:"Eat only sweet things for a month", b:"Eat only salty things for a month" },
+    { q:"Would you rather…", a:"Wake up with a different superpower every day", b:"Have one superpower forever" },
+  ],
+  teens: [
+    { q:"Would you rather…", a:"Have 10M followers but never post what you want", b:"Have 1K followers who love everything you post" },
+    { q:"Would you rather…", a:"Be the main character in a RPG game", b:"Be the main character in an anime" },
+    { q:"Would you rather…", a:"Lose all your saved game data forever", b:"Lose all your photos from the past year" },
+    { q:"Would you rather…", a:"Have WiFi anywhere with no battery", b:"Have infinite battery with no WiFi needed" },
+    { q:"Would you rather…", a:"Go on tour with your favorite artist", b:"Be on set with your favorite show" },
+    { q:"Would you rather…", a:"Never be embarrassed again", b:"Never feel anxious again" },
+    { q:"Would you rather…", a:"Date someone who's amazing but no one knows", b:"Date someone famous but they're boring" },
+    { q:"Would you rather…", a:"Have perfect grades without studying", b:"Be the most popular person in school" },
+    { q:"Would you rather…", a:"Own a gaming setup worth $20,000", b:"Own a music studio in your room" },
+    { q:"Would you rather…", a:"Be in Stranger Things", b:"Be in The Last of Us" },
+    { q:"Would you rather…", a:"Skip all ads forever", b:"Never have loading screens again" },
+    { q:"Would you rather…", a:"Hangout with your celebrity crush for a day", b:"Get $50,000 but never tell anyone" },
+    { q:"Would you rather…", a:"Be famous for something embarrassing", b:"Be unknown but proud of what you do" },
+    { q:"Would you rather…", a:"Have Spotify Premium forever for free", b:"Have Netflix Premium forever for free" },
+    { q:"Would you rather…", a:"Always have the best comebacks", b:"Always know the perfect thing to say" },
+    { q:"Would you rather…", a:"Be a professional streamer", b:"Be a professional content creator on YouTube" },
+    { q:"Would you rather…", a:"Have a driver for a year (no age limit)", b:"Have a personal chef for a year" },
+    { q:"Would you rather…", a:"Be on the school team and win everything", b:"Have a secret talent no one knows about" },
+    { q:"Would you rather…", a:"Delete all social media forever", b:"Never watch TV or movies again" },
+    { q:"Would you rather…", a:"Have Friday off school every week", b:"Start school at noon every day" },
+    { q:"Would you rather…", a:"Be incredibly artistic", b:"Be incredibly athletic" },
+    { q:"Would you rather…", a:"Never take a test again", b:"Never do homework again" },
+    { q:"Would you rather…", a:"Be the class clown everyone loves", b:"Be the quietly admired genius" },
+    { q:"Would you rather…", a:"Have your texts never misread as rude", b:"Have your humor land every single time" },
+    { q:"Would you rather…", a:"Live in a city that never sleeps", b:"Live in a quiet town by the sea" },
+    { q:"Would you rather…", a:"Play Minecraft in real life", b:"Play Fortnite in real life (but you can't die)" },
+    { q:"Would you rather…", a:"Have your entire music taste exposed", b:"Have your entire watch history exposed" },
+    { q:"Would you rather…", a:"Accidentally text your crush your diary entry", b:"Go to school in your PJs on a normal day" },
+    { q:"Would you rather…", a:"Eat lunch alone every day but do anything you want", b:"Always sit with a group but eat what they pick" },
+    { q:"Would you rather…", a:"Write a viral song at 17", b:"Publish a bestselling novel at 17" },
+    { q:"Would you rather…", a:"Have a hoverboard that actually works", b:"Have a jetpack (safe version)" },
+    { q:"Would you rather…", a:"Never have a bad hair day again", b:"Never break out again" },
+    { q:"Would you rather…", a:"Be amazing at every sport", b:"Be amazing at every instrument" },
+    { q:"Would you rather…", a:"See one year into your own future", b:"Erase one embarrassing memory" },
+    { q:"Would you rather…", a:"Always have the latest phone", b:"Always have the latest sneakers" },
+    { q:"Would you rather…", a:"Go to Coachella free every year", b:"Go to any concert free forever" },
+    { q:"Would you rather…", a:"Be the valedictorian but hated", b:"Be beloved but barely pass" },
+    { q:"Would you rather…", a:"Have your own reality show", b:"Host your own podcast with millions of listeners" },
+    { q:"Would you rather…", a:"Travel the world for a gap year", b:"Start a business that earns money at 18" },
+    { q:"Would you rather…", a:"Never be late again", b:"Never forget something important again" },
+    { q:"Would you rather…", a:"Have a walk-in closet full of your dream fits", b:"Have a fridge that always has your favorite food" },
+    { q:"Would you rather…", a:"Always win arguments", b:"Always feel confident in any situation" },
+    { q:"Would you rather…", a:"Experience zero-gravity for a day", b:"Breathe underwater for a day" },
+    { q:"Would you rather…", a:"Be able to learn any skill in 24 hours", b:"Never get bored again" },
+    { q:"Would you rather…", a:"Have your dream squad of friends", b:"Have your dream romantic relationship" },
+    { q:"Would you rather…", a:"Redo one year of your life", b:"Skip one year and see what changes" },
+    { q:"Would you rather…", a:"Be 10 years older right now", b:"Stay your current age for 5 extra years" },
+    { q:"Would you rather…", a:"Text first always", b:"Never text first but always get replies" },
+    { q:"Would you rather…", a:"Have your DMs always private and secure", b:"Have your DMs always perfectly worded" },
+    { q:"Would you rather…", a:"Get a shoutout from your idol", b:"Collab with your idol on a project" },
+  ],
+  adults: [
+    { q:"Would you rather…", a:"Work your dream job for $40K/year", b:"Work a boring job for $250K/year" },
+    { q:"Would you rather…", a:"Know the date you'll die", b:"Know how you'll die" },
+    { q:"Would you rather…", a:"Be deeply loved by a few people", b:"Be admired by millions of strangers" },
+    { q:"Would you rather…", a:"Live to 150 in good health", b:"Live to 80 at absolute peak happiness" },
+    { q:"Would you rather…", a:"Have complete financial freedom but work alone", b:"Have incredible colleagues but always be in debt" },
+    { q:"Would you rather…", a:"Be the smartest person in the room", b:"Be the most emotionally intelligent person in the room" },
+    { q:"Would you rather…", a:"Have a fulfilling career but a rocky personal life", b:"Have a mediocre career but deeply fulfilling relationships" },
+    { q:"Would you rather…", a:"Never need to sleep", b:"Never need to eat" },
+    { q:"Would you rather…", a:"Start your current life over at age 10 with all your current memories", b:"Continue exactly as is but skip 10 years forward" },
+    { q:"Would you rather…", a:"Be the most successful person you know but secretly unhappy", b:"Be quietly content but professionally unremarkable" },
+    { q:"Would you rather…", a:"Know every secret about the people you love", b:"Have complete privacy but never know what anyone thinks of you" },
+    { q:"Would you rather…", a:"Have a week off every month but no vacation", b:"Work a 4-day week with 4 weeks vacation" },
+    { q:"Would you rather…", a:"Be a billionaire no one's ever heard of", b:"Be barely middle-class but globally famous" },
+    { q:"Would you rather…", a:"Have your biggest professional failure erased", b:"Have your biggest personal regret erased" },
+    { q:"Would you rather…", a:"Live in a tiny city apartment with everything nearby", b:"Live in a massive rural property with total peace" },
+    { q:"Would you rather…", a:"Always say exactly what you mean", b:"Always know exactly what others mean" },
+    { q:"Would you rather…", a:"Have a perfect memory of everything", b:"Be able to forget anything you choose" },
+    { q:"Would you rather…", a:"Be the CEO of a struggling startup", b:"Be a mid-level manager at a thriving company" },
+    { q:"Would you rather…", a:"Have 5 years of free time to do anything you want", b:"Have 5 years of dedicated, mentored excellence in your field" },
+    { q:"Would you rather…", a:"Have a spouse who challenges you", b:"Have a spouse who always comforts you" },
+    { q:"Would you rather…", a:"Know every answer to every question ever", b:"Be able to solve any problem put in front of you" },
+    { q:"Would you rather…", a:"Retire at 40 but live simply", b:"Retire at 65 with wealth and prestige" },
+    { q:"Would you rather…", a:"Be respected by your peers but misunderstood by family", b:"Be deeply understood by family but unrecognized professionally" },
+    { q:"Would you rather…", a:"Make a significant positive impact on 1,000 lives", b:"Make a small positive impact on 1 million lives" },
+    { q:"Would you rather…", a:"Have 30 minutes of pure genius every day", b:"Have sustained, reliable competence all day" },
+    { q:"Would you rather…", a:"Have a job where you're always learning", b:"Have a job where you always feel confident" },
+    { q:"Would you rather…", a:"Own a beautiful home you can't travel from", b:"Travel the world but never have a permanent home" },
+    { q:"Would you rather…", a:"Have a mentor who changes your life", b:"Be the mentor who changes someone else's life" },
+    { q:"Would you rather…", a:"Have absolute certainty about your beliefs", b:"Always question things but find richer meaning" },
+    { q:"Would you rather…", a:"Work from anywhere in the world", b:"Have an incredible office with the best team" },
+    { q:"Would you rather…", a:"Never experience physical pain", b:"Never experience emotional pain" },
+    { q:"Would you rather…", a:"Have a thriving social life with no alone time", b:"Have unlimited solitude with no community" },
+    { q:"Would you rather…", a:"Make one huge decision that defines your life", b:"Make thousands of small decisions that shape it slowly" },
+    { q:"Would you rather…", a:"Be wildly creative but perpetually messy", b:"Be hyper-organized but struggle to innovate" },
+    { q:"Would you rather…", a:"Have written a book you're truly proud of", b:"Have built a business you're truly proud of" },
+    { q:"Would you rather…", a:"Have unconditional confidence in yourself", b:"Have unconditional trust from others" },
+    { q:"Would you rather…", a:"Know exactly what your legacy will be", b:"Never know your legacy but live without regret" },
+    { q:"Would you rather…", a:"Age beautifully but quickly", b:"Age slowly but feel every year" },
+    { q:"Would you rather…", a:"Have a life of great stories", b:"Have a life of quiet, consistent joy" },
+    { q:"Would you rather…", a:"Be remembered for something controversial", b:"Be forgotten for something good" },
+    { q:"Would you rather…", a:"Have a week with no responsibilities ever again", b:"Have one day of feeling like a child with no worries" },
+    { q:"Would you rather…", a:"Always have a clear purpose in life", b:"Always feel a sense of wonder about what comes next" },
+    { q:"Would you rather…", a:"Work on one mastered skill your whole career", b:"Pivot careers every 5 years and reinvent yourself" },
+    { q:"Would you rather…", a:"Always be the person who makes hard decisions", b:"Always have someone else bear the weight of decisions" },
+    { q:"Would you rather…", a:"Live a predictable, stable, loving life", b:"Live an unpredictable, adventurous, sometimes lonely life" },
+    { q:"Would you rather…", a:"Have a mind that never worries", b:"Have a heart that never breaks" },
+    { q:"Would you rather…", a:"Be known for your intellect", b:"Be known for your kindness" },
+    { q:"Would you rather…", a:"Experience every emotion deeply", b:"Feel everything moderately but consistently content" },
+    { q:"Would you rather…", a:"Have the life you planned", b:"Have the life that found you" },
+    { q:"Would you rather…", a:"Leave the world a little better", b:"Leave the people in your life a little better" },
+  ]
+};
+
+// This or That items
+const totItems = [
+  ["Coffee","Tea"],["Mountains","Beach"],["Cats","Dogs"],["Netflix","YouTube"],["Sweet","Salty"],
+  ["Morning","Night"],["City","Country"],["Books","Movies"],["Summer","Winter"],["Texts","Calls"],
+  ["Pizza","Tacos"],["Introvert","Extrovert"],["Fast Car","Slow Sunday"],["Travel","Home"],["Music","Podcasts"],
+  ["Instagram","TikTok"],["PS5","Xbox"],["Marvel","DC"],["Past","Future"],["Work","Play"],
+  ["Cooking","Ordering"],["Train","Plane"],["Silence","Noise"],["Minimalist","Maximalist"],["Logic","Emotion"],
+];
+
+// Daily challenge questions (rotates by day of year)
+const dailyQuestions = [
+  { q:"Would you rather…", a:"Live one day of your life on repeat forever, but it's a perfect day", b:"Live a brand new unpredictable day every day" },
+  { q:"Would you rather…", a:"Discover a cure for a major disease", b:"Create a work of art that lasts 1,000 years" },
+  { q:"Would you rather…", a:"Have the ability to feel no regret", b:"Have the ability to feel no fear" },
+  { q:"Would you rather…", a:"Know everyone's deepest secret", b:"Have everyone know your deepest secret" },
+  { q:"Would you rather…", a:"Experience one minute of absolute stillness daily", b:"Experience one minute of your happiest memory daily" },
+  { q:"Would you rather…", a:"Be able to start over at any point in life", b:"Be able to see 10 years into your future once" },
+  { q:"Would you rather…", a:"Change one moment from your past", b:"Know what would have happened if you had" },
+];
+
+// Achievements data
+const achievementsDef = [
+  { id:'first', icon:'🌟', name:'First Step', desc:'Answer your first question', condition: s => s.totalAnswered >= 1 },
+  { id:'ten', icon:'🔟', name:'Ten Down', desc:'Answer 10 questions', condition: s => s.totalAnswered >= 10 },
+  { id:'fifty', icon:'5️⃣0️⃣', name:'Half Century', desc:'Answer 50 questions', condition: s => s.totalAnswered >= 50 },
+  { id:'favorite', icon:'⭐', name:'Collector', desc:'Save your first favorite', condition: s => s.favorites.length >= 1 },
+  { id:'streak3', icon:'🔥', name:'On Fire', desc:'Get a 3-question streak', condition: s => s.maxStreak >= 3 },
+  { id:'streak10', icon:'💥', name:'Unstoppable', desc:'Get a 10-question streak', condition: s => s.maxStreak >= 10 },
+  { id:'allModes', icon:'🎯', name:'Versatile', desc:'Play all three modes', condition: s => s.modesPlayed.size >= 3 },
+  { id:'randomFive', icon:'🎲', name:'Wild Card', desc:'Use random question 5 times', condition: s => s.randomUsed >= 5 },
+  { id:'daily', icon:'📅', name:'Daily Player', desc:'Complete a daily challenge', condition: s => s.dailyDone },
+  { id:'totTen', icon:'⚡', name:'Quick Draw', desc:'Play 10 This or That rounds', condition: s => s.totPlayed >= 10 },
+  { id:'mp', icon:'👥', name:'Party Mode', desc:'Play multiplayer', condition: s => s.mpPlayed },
+  { id:'night', icon:'🌙', name:'Night Owl', desc:'Toggle dark mode', condition: s => s.themeSwitched },
+];
+
+// ===========================
+// STATE
+// ===========================
+let state = {
+  mode: 'teens',
+  currentIndex: 0,
+  shuffledQuestions: [],
+  favorites: [],
+  totalAnswered: 0,
+  currentStreak: 0,
+  maxStreak: 0,
+  modesPlayed: new Set(),
+  randomUsed: 0,
+  dailyDone: false,
+  totPlayed: 0,
+  mpPlayed: false,
+  themeSwitched: false,
+  timerMode: false,
+  timerInterval: null,
+  timerSeconds: 10,
+  musicOn: false,
+  unlockedAchievements: new Set(),
+  // Multiplayer
+  players: ['Player 1', 'Player 2', 'Player 3'],
+  currentPlayer: 0,
+  mpQuestions: [],
+  mpIndex: 0,
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('wyr_state');
+    if (saved) {
+      const p = JSON.parse(saved);
+      state.favorites = p.favorites || [];
+      state.totalAnswered = p.totalAnswered || 0;
+      state.maxStreak = p.maxStreak || 0;
+      state.modesPlayed = new Set(p.modesPlayed || []);
+      state.randomUsed = p.randomUsed || 0;
+      state.dailyDone = p.dailyDone || false;
+      state.totPlayed = p.totPlayed || 0;
+      state.mpPlayed = p.mpPlayed || false;
+      state.themeSwitched = p.themeSwitched || false;
+      state.unlockedAchievements = new Set(p.unlockedAchievements || []);
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('wyr_state', JSON.stringify({
+      favorites: state.favorites,
+      totalAnswered: state.totalAnswered,
+      maxStreak: state.maxStreak,
+      modesPlayed: [...state.modesPlayed],
+      randomUsed: state.randomUsed,
+      dailyDone: state.dailyDone,
+      totPlayed: state.totPlayed,
+      mpPlayed: state.mpPlayed,
+      themeSwitched: state.themeSwitched,
+      unlockedAchievements: [...state.unlockedAchievements],
+    }));
+  } catch(e) {}
+}
+
+// ===========================
+// MODE THEMES
+// ===========================
+const modeThemes = {
+  kids: {
+    primary: '#ff6b9d',
+    secondary: '#ffd93d',
+    accent: '#6bcb77',
+    emoji: '🎈',
+    label: 'Kids Mode',
+    class: 'mode-kids',
+  },
+  teens: {
+    primary: '#7c3aed',
+    secondary: '#06b6d4',
+    accent: '#f59e0b',
+    emoji: '🎮',
+    label: 'Teens Mode',
+    class: 'mode-teens',
+  },
+  adults: {
+    primary: '#d4af37',
+    secondary: '#8b5cf6',
+    accent: '#10b981',
+    emoji: '😎',
+    label: 'Adults Mode',
+    class: 'mode-adults',
+  },
+};
+
+function applyTheme(mode) {
+  const t = modeThemes[mode] || modeThemes.teens;
+  document.documentElement.style.setProperty('--mode-primary', t.primary);
+  document.documentElement.style.setProperty('--mode-secondary', t.secondary);
+  document.documentElement.style.setProperty('--mode-accent', t.accent);
+
+  // Update game screen class
+  const gs = document.getElementById('game-screen');
+  gs.classList.remove('mode-kids', 'mode-teens', 'mode-adults');
+  gs.classList.add(t.class);
+
+  // Badge
+  document.getElementById('mode-badge').textContent = t.emoji + ' ' + t.label;
+}
+
+// ===========================
+// NAVIGATION
+// ===========================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  stopTimer();
+  applyTheme('teens'); // reset to neutral
+  showScreen('home-screen');
+  playClick();
+}
+
+// ===========================
+// GAME LOGIC
+// ===========================
+function startMode(mode) {
+  state.mode = mode;
+  state.modesPlayed.add(mode);
+  applyTheme(mode);
+
+  // Shuffle questions
+  const qs = [...questions[mode]];
+  for (let i = qs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [qs[i], qs[j]] = [qs[j], qs[i]];
+  }
+  state.shuffledQuestions = qs;
+  state.currentIndex = 0;
+
+  showScreen('game-screen');
+  renderQuestion();
+  renderFavorites();
+  updateStats();
+  playClick();
+  checkDailyBanner();
+  saveState();
+}
+
+function renderQuestion(animate = false) {
+  const q = state.shuffledQuestions[state.currentIndex];
+  if (!q) return;
+
+  const card = document.getElementById('question-card');
+
+  if (animate) {
+    card.classList.add('fade-slide-exit');
+    setTimeout(() => {
+      card.classList.remove('fade-slide-exit');
+      card.classList.add('fade-slide-enter');
+      updateQuestionDOM(q);
+      setTimeout(() => card.classList.remove('fade-slide-enter'), 400);
+    }, 280);
+  } else {
+    updateQuestionDOM(q);
+  }
+}
+
+function updateQuestionDOM(q) {
+  const total = state.shuffledQuestions.length;
+  const idx = state.currentIndex + 1;
+  document.getElementById('question-number').textContent = 'Question ' + idx;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('option-a-text').textContent = q.a;
+  document.getElementById('option-b-text').textContent = q.b;
+  document.getElementById('q-counter').textContent = idx + ' / ' + total;
+  document.getElementById('progress-fill').style.width = (idx / total * 100) + '%';
+
+  // Reset styles
+  document.getElementById('option-a').classList.remove('chosen');
+  document.getElementById('option-b').classList.remove('chosen');
+}
+
+function chooseOption(opt, event) {
+  playChoice();
+  state.totalAnswered++;
+  state.currentStreak++;
+  if (state.currentStreak > state.maxStreak) state.maxStreak = state.currentStreak;
+
+  // Visual
+  document.getElementById('option-a').classList.remove('chosen');
+  document.getElementById('option-b').classList.remove('chosen');
+  document.getElementById('option-' + opt).classList.add('chosen');
+
+  // Emoji reaction
+  spawnEmoji(event);
+
+  // Timer mode
+  if (state.timerMode) {
+    stopTimer();
+    setTimeout(() => { startTimerCountdown(); nextQuestion(); }, 800);
+  }
+
+  updateStats();
+  checkAchievements();
+  saveState();
+
+  // Random confetti 10% chance
+  if (Math.random() < 0.1) launchConfetti();
+}
+
+function nextQuestion() {
+  if (state.currentIndex < state.shuffledQuestions.length - 1) {
+    state.currentIndex++;
+    renderQuestion(true);
+    playClick();
+    if (state.timerMode) { stopTimer(); startTimerCountdown(); }
+  } else {
+    // Reshuffle
+    toast('🎉 All questions done! Reshuffling…');
+    const qs = [...questions[state.mode]];
+    for (let i = qs.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [qs[i], qs[j]] = [qs[j], qs[i]];
+    }
+    state.shuffledQuestions = qs;
+    state.currentIndex = 0;
+    renderQuestion(true);
+    launchConfetti();
+  }
+}
+
+function randomQuestion() {
+  state.randomUsed++;
+  const total = state.shuffledQuestions.length;
+  let newIdx = Math.floor(Math.random() * total);
+  if (newIdx === state.currentIndex) newIdx = (newIdx + 1) % total;
+  state.currentIndex = newIdx;
+  renderQuestion(true);
+  playClick();
+  launchConfetti();
+  checkAchievements();
+  saveState();
+}
+
+function favoriteQuestion() {
+  const q = state.shuffledQuestions[state.currentIndex];
+  const key = q.a + '|' + q.b;
+  if (!state.favorites.find(f => f.key === key)) {
+    state.favorites.push({ key, q: q.q, a: q.a, b: q.b });
+    toast('⭐ Added to favorites!');
+    playClick();
+    renderFavorites();
+    checkAchievements();
+    saveState();
+  } else {
+    toast('Already in favorites!');
+  }
+}
+
+function shareQuestion() {
+  const q = state.shuffledQuestions[state.currentIndex];
+  const text = `🎲 Would You Rather?\n\nA) ${q.a}\n\nOR\n\nB) ${q.b}\n\n(via Would You Rather? App)`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const st = document.getElementById('share-toast');
+      st.classList.add('show');
+      setTimeout(() => st.classList.remove('show'), 2500);
+    });
+  } else {
+    toast('📋 Share: ' + q.a + ' OR ' + q.b);
+  }
+}
+
+function updateStats() {
+  document.getElementById('fav-count').textContent = state.favorites.length;
+  document.getElementById('answered-count').textContent = state.totalAnswered;
+  document.getElementById('streak-count').textContent = state.currentStreak;
+}
+
+function renderFavorites() {
+  const section = document.getElementById('favs-section');
+  const container = document.getElementById('fav-chips-container');
+  if (state.favorites.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  container.innerHTML = state.favorites.slice(-5).map((f, i) =>
+    `<div class="fav-chip" onclick="loadFavorite(${state.favorites.indexOf(f)})" title="${f.a} vs ${f.b}">
+      ⭐ ${f.a.slice(0,25)}…
+    </div>`
+  ).join('');
+}
+
+function loadFavorite(idx) {
+  const fav = state.favorites[idx];
+  state.shuffledQuestions.unshift({ q: fav.q, a: fav.a, b: fav.b });
+  state.currentIndex = 0;
+  renderQuestion(true);
+}
+
+// ===========================
+// DAILY CHALLENGE
+// ===========================
+function getDailyQuestion() {
+  const day = Math.floor(Date.now() / 86400000);
+  return dailyQuestions[day % dailyQuestions.length];
+}
+
+function checkDailyBanner() {
+  const dq = getDailyQuestion();
+  const banner = document.getElementById('daily-banner');
+  document.getElementById('daily-q-preview').textContent = dq.a.slice(0, 40) + '…';
+  banner.style.display = 'flex';
+}
+
+function showDailyChallenge() {
+  startMode('adults'); // daily is always in adult style
+  loadDailyQuestion();
+}
+
+function loadDailyQuestion() {
+  const dq = getDailyQuestion();
+  state.shuffledQuestions.unshift(dq);
+  state.currentIndex = 0;
+  state.dailyDone = true;
+  renderQuestion(true);
+  document.getElementById('daily-banner').style.display = 'none';
+  toast('📅 Daily challenge loaded!');
+  checkAchievements();
+  saveState();
+}
+
+// ===========================
+// TIMER MODE
+// ===========================
+function startTimer() {
+  document.getElementById('timer-modal').classList.add('active');
+  playClick();
+}
+
+function closeTimerModal() {
+  document.getElementById('timer-modal').classList.remove('active');
+}
+
+function startTimerMode() {
+  closeTimerModal();
+  startMode(state.mode || 'teens');
+  state.timerMode = true;
+  document.getElementById('timer-chip').style.display = 'flex';
+  startTimerCountdown();
+}
+
+function startTimerCountdown() {
+  stopTimer();
+  state.timerSeconds = 10;
+  updateTimerDisplay();
+  const fill = document.getElementById('timer-ring-fill');
+  const circumference = 326.7;
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    updateTimerDisplay();
+    if (fill) {
+      fill.style.strokeDashoffset = circumference * (1 - state.timerSeconds / 10);
+    }
+    if (state.timerSeconds <= 0) {
+      stopTimer();
+      nextQuestion();
+      startTimerCountdown();
+      playTick();
+    } else if (state.timerSeconds <= 3) {
+      playTick();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+}
+
+function updateTimerDisplay() {
+  document.getElementById('timer-display').textContent = state.timerSeconds;
+  document.getElementById('modal-timer').textContent = state.timerSeconds;
+}
+
+// ===========================
+// THIS OR THAT
+// ===========================
+let totScore = 0;
+let totUsedIdx = new Set();
+
+function startThisOrThat() {
+  totScore = 0;
+  totUsedIdx.clear();
+  showScreen('thisorthat-screen');
+  loadTot();
+  playClick();
+}
+
+function loadTot() {
+  let idx = Math.floor(Math.random() * totItems.length);
+  document.getElementById('tot-a').textContent = totItems[idx][0];
+  document.getElementById('tot-b').textContent = totItems[idx][1];
+  document.getElementById('tot-a').dataset.idx = idx;
+}
+
+function chooseTot(opt) {
+  totScore++;
+  state.totPlayed++;
+  document.getElementById('tot-score').textContent = 'Score: ' + totScore;
+  playChoice();
+  spawnEmojiCenter();
+  checkAchievements();
+  saveState();
+  setTimeout(loadTot, 300);
+}
+
+function spawnEmojiCenter() {
+  const emojis = ['🎉','✨','🔥','💥','⚡','🎊','👏','🌟'];
+  const el = document.createElement('div');
+  el.className = 'emoji-reaction';
+  el.style.left = '50vw';
+  el.style.top = '50vh';
+  el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+// ===========================
+// MULTIPLAYER
+// ===========================
+function startMultiplayer() {
+  state.mpPlayed = true;
+  state.currentPlayer = 0;
+  state.mpQuestions = [...questions['teens']].sort(() => Math.random() - 0.5);
+  state.mpIndex = 0;
+  showScreen('multiplayer-screen');
+  renderPlayerCards();
+  renderMpQuestion();
+  playClick();
+  checkAchievements();
+  saveState();
+}
+
+function renderPlayerCards() {
+  const container = document.getElementById('player-cards');
+  container.innerHTML = state.players.map((p, i) =>
+    `<div class="player-card ${i === state.currentPlayer ? 'active' : ''}">${p}</div>`
+  ).join('');
+  document.getElementById('player-turn-display').textContent =
+    state.players[state.currentPlayer] + "'s turn! 🎯";
+}
+
+function renderMpQuestion() {
+  const q = state.mpQuestions[state.mpIndex % state.mpQuestions.length];
+  document.getElementById('mp-q-number').textContent = 'Question ' + (state.mpIndex + 1);
+  document.getElementById('mp-q-text').textContent = q.q;
+  document.getElementById('mp-opt-a').textContent = q.a;
+  document.getElementById('mp-opt-b').textContent = q.b;
+}
+
+function mpChoose(opt, event) {
+  playChoice();
+  spawnEmoji(event);
+  toast('💬 ' + state.players[state.currentPlayer] + ' chose ' + opt.toUpperCase() + '!');
+}
+
+function mpNext() {
+  state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
+  if (state.currentPlayer === 0) state.mpIndex++;
+  renderPlayerCards();
+  renderMpQuestion();
+  playClick();
+}
+
+// ===========================
+// ACHIEVEMENTS
+// ===========================
+function checkAchievements() {
+  achievementsDef.forEach(a => {
+    if (!state.unlockedAchievements.has(a.id) && a.condition(state)) {
+      state.unlockedAchievements.add(a.id);
+      toast('🏆 Achievement Unlocked: ' + a.name + ' ' + a.icon);
+      launchConfetti();
+    }
+  });
+}
+
+function showAchievements() {
+  showScreen('achievements-screen');
+  renderAchievementsGrid();
+  playClick();
+}
+
+function renderAchievementsGrid() {
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = achievementsDef.map(a => {
+    const unlocked = state.unlockedAchievements.has(a.id);
+    return `
+      <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
+        <span class="achievement-icon">${a.icon}</span>
+        <div class="achievement-name">${a.name}</div>
+        <div class="achievement-desc">${a.desc}</div>
+        ${unlocked ? '<div style="font-size:0.7rem;color:#ffd93d;font-weight:800;margin-top:6px">✅ UNLOCKED</div>' : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+// ===========================
+// AI QUESTION
+// ===========================
+async function askAI() {
+  startMode(state.mode || 'teens');
+  const card = document.getElementById('question-card');
+  const origContent = card.innerHTML;
+
+  card.innerHTML = `
+    <div class="ai-loading">
+      <div class="ai-spinner"></div>
+      <span>🤖 Generating AI question…</span>
+    </div>
+  `;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{
+          role: 'user',
+          content: `Generate a single creative "Would You Rather" question for ${state.mode} audience. 
+          Return ONLY a JSON object with this exact format (no markdown, no extra text):
+          {"q":"Would you rather…","a":"Option A text here","b":"Option B text here"}
+          Make it thought-provoking, fun, and appropriate for ${state.mode}.`
+        }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    state.shuffledQuestions.unshift(parsed);
+    state.currentIndex = 0;
+    card.innerHTML = origContent;
+    renderQuestion(true);
+    toast('🤖 AI question generated!');
+    launchConfetti();
+
+  } catch (e) {
+    card.innerHTML = origContent;
+    // Fallback to random question
+    randomQuestion();
+    toast('🤖 Showing a random question instead!');
+  }
+}
+
+// ===========================
+// SPIN WHEEL
+// ===========================
+let spinDeg = 0;
+let spinning = false;
+
+function showSpinWheel() {
+  document.getElementById('spinwheel-overlay').classList.add('active');
+  drawSpinWheel();
+  playClick();
+}
+
+function closeSpinWheel() {
+  document.getElementById('spinwheel-overlay').classList.remove('active');
+}
+
+function drawSpinWheel() {
+  const canvas = document.getElementById('spin-wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = 125, cy = 125, r = 118;
+  const segments = ['Kids 🎈', 'Teens 🎮', 'Adults 😎', 'Daily 📅', 'Random 🎲', 'Timer ⏱️'];
+  const colors = ['#ff6b9d', '#7c3aed', '#d4af37', '#06b6d4', '#6bcb77', '#f59e0b'];
+  const arc = (Math.PI * 2) / segments.length;
+
+  ctx.clearRect(0, 0, 250, 250);
+
+  segments.forEach((seg, i) => {
+    const startAngle = i * arc;
+    const endAngle = startAngle + arc;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startAngle, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(startAngle + arc / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 13px Nunito, sans-serif';
+    ctx.fillText(seg, r - 10, 5);
+    ctx.restore();
+  });
+
+  // Center
+  ctx.beginPath();
+  ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+  ctx.fillStyle = '#0d0d1a';
+  ctx.fill();
+  ctx.strokeStyle = 'white';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  playClick();
+
+  const extra = 1800 + Math.random() * 1800;
+  const target = spinDeg + extra;
+  spinDeg = target % 360;
+
+  const canvas = document.getElementById('spin-wheel');
+  canvas.style.transform = `rotate(${target}deg)`;
+
+  setTimeout(() => {
+    spinning = false;
+    // Determine segment (arrow points right = 0 degrees)
+    const segments = ['kids', 'teens', 'adults', 'daily', 'random', 'timer'];
+    const normalized = (360 - (spinDeg % 360)) % 360;
+    const idx = Math.floor(normalized / (360 / segments.length)) % segments.length;
+    const chosen = segments[idx];
+
+    setTimeout(() => {
+      closeSpinWheel();
+      if (chosen === 'kids' || chosen === 'teens' || chosen === 'adults') startMode(chosen);
+      else if (chosen === 'daily') showDailyChallenge();
+      else if (chosen === 'random') { startMode('teens'); randomQuestion(); }
+      else if (chosen === 'timer') startTimer();
+    }, 300);
+  }, 3200);
+}
+
+// ===========================
+// CONFETTI
+// ===========================
+function launchConfetti() {
+  const colors = ['#ff6b9d','#ffd93d','#6bcb77','#4d96ff','#7c3aed','#06b6d4','#f59e0b'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      top: -10px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${Math.random() * 10 + 6}px;
+      height: ${Math.random() * 10 + 6}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${Math.random() * 2 + 2}s;
+      animation-delay: ${Math.random() * 0.5}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+// ===========================
+// EMOJI REACTIONS
+// ===========================
+function spawnEmoji(event) {
+  const emojis = ['🎉','✨','🔥','💥','⚡','🎊','👏','🌟','😂','❤️','🤔','😮','🤯','💯'];
+  const el = document.createElement('div');
+  el.className = 'emoji-reaction';
+
+  let x = window.innerWidth / 2, y = window.innerHeight / 2;
+  if (event && event.clientX) { x = event.clientX; y = event.clientY; }
+
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+// ===========================
+// SOUND EFFECTS (Web Audio)
+// ===========================
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(frequency, type, duration, volume = 0.2) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playClick() { playTone(600, 'sine', 0.08, 0.15); }
+function playChoice() {
+  playTone(440, 'sine', 0.1, 0.2);
+  setTimeout(() => playTone(660, 'sine', 0.15, 0.2), 80);
+}
+function playTick() { playTone(880, 'square', 0.05, 0.1); }
+
+// Background music
+let musicInterval = null;
+function toggleMusic() {
+  state.musicOn = !state.musicOn;
+  document.getElementById('music-btn').textContent = state.musicOn ? '🔇' : '🎵';
+  if (state.musicOn) {
+    startBackgroundMusic();
+    toast('🎵 Background music on!');
+  } else {
+    stopBackgroundMusic();
+    toast('🔇 Music off!');
+  }
+}
+
+function startBackgroundMusic() {
+  const notes = [261, 294, 330, 349, 392, 440, 494, 523];
+  let ni = 0;
+  musicInterval = setInterval(() => {
+    if (state.musicOn) {
+      playTone(notes[ni % notes.length], 'triangle', 0.3, 0.06);
+      ni++;
+
+      // Floating note visual
+      if (Math.random() < 0.3) {
+        const el = document.createElement('div');
+        el.className = 'music-note';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.bottom = '60px';
+        el.textContent = ['🎵','🎶','♪','♫'][Math.floor(Math.random() * 4)];
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }
+    }
+  }, 350);
+}
+
+function stopBackgroundMusic() {
+  if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+}
+
+// ===========================
+// THEME TOGGLE
+// ===========================
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+  document.getElementById('theme-btn').textContent = current === 'dark' ? '☀️' : '🌙';
+  state.themeSwitched = true;
+  playClick();
+  checkAchievements();
+  saveState();
+}
+
+// ===========================
+// TOAST NOTIFICATIONS
+// ===========================
+function toast(msg) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ===========================
+// RIPPLE EFFECT
+// ===========================
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.action-btn, .mode-card, .extra-btn, .option-btn');
+  if (!btn) return;
+  const ripple = document.createElement('div');
+  ripple.className = 'ripple';
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = `
+    width: ${size}px; height: ${size}px;
+    left: ${e.clientX - rect.left - size/2}px;
+    top: ${e.clientY - rect.top - size/2}px;
+  `;
+  btn.style.position = 'relative';
+  btn.style.overflow = 'hidden';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+// ===========================
+// PARTICLE BACKGROUND
+// ===========================
+function initParticles() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+
+  const particles = Array.from({ length: 60 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 2 + 0.5,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    alpha: Math.random() * 0.5 + 0.1,
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  });
+}
+
+// ===========================
+// INIT
+// ===========================
+window.addEventListener('load', () => {
+  loadState();
+  initParticles();
+  applyTheme('teens');
+
+  // Hide loading screen after 2.2s
+  setTimeout(() => {
+    document.getElementById('loading-screen').classList.add('hidden');
+  }, 2200);
+
+  // Set initial theme
+  const saved = localStorage.getItem('wyr_theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+
+  // Save theme on toggle
+  const observer = new MutationObserver(() => {
+    localStorage.setItem('wyr_theme', document.documentElement.getAttribute('data-theme'));
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+});
+</script>
+</body>
+</html>
